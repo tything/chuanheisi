@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>黑丝生成器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            background: #f8f9ff;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #f0f2ff;
+            border-color: #764ba2;
+        }
+
+        .upload-area.dragover {
+            background: #e8ebff;
+            border-color: #764ba2;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+
+        .preview-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .preview-image {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .options-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .option-group {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+        }
+
+        .option-group label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .option-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .option-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 30px;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-section {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .result-section.active {
+            display: block;
+        }
+
+        .result-image-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-image {
+            max-width: 100%;
+            max-height: 600px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .download-btn {
+            padding: 15px 40px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .download-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #dc3545;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .options-section {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🖤 黑丝生成器</h1>
+        <p class="subtitle">上传图片，选择丝袜类型和穿戴位置，AI 为您生成精美效果</p>
+
+        <div class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📸</div>
+                <p>点击或拖拽图片到此处上传</p>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+            <div class="preview-container" id="previewContainer" style="display: none;">
+                <img id="previewImage" class="preview-image" alt="预览图片">
+            </div>
+        </div>
+
+        <div class="options-section">
+            <div class="option-group">
+                <label>丝袜类型</label>
+                <div class="option-buttons">
+                    <button class="option-btn" data-type="thin">薄款</button>
+                    <button class="option-btn" data-type="thick">厚款</button>
+                    <button class="option-btn" data-type="fishnet">渔网</button>
+                    <button class="option-btn" data-type="pattern">花纹</button>
+                    <button class="option-btn" data-type="gradient">渐变</button>
+                </div>
+            </div>
+
+            <div class="option-group">
+                <label>穿戴位置</label>
+                <div class="option-buttons">
+                    <button class="option-btn" data-position="head">头上</button>
+                    <button class="option-btn" data-position="hand">手上</button>
+                    <button class="option-btn" data-position="body">身上</button>
+                    <button class="option-btn" data-position="leg">腿上</button>
+                </div>
+            </div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn">生成图片</button>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>正在生成中，请稍候...</p>
+        </div>
+
+        <div class="error" id="error"></div>
+
+        <div class="result-section" id="resultSection">
+            <h2 style="text-align: center; margin-bottom: 20px; color: #333;">生成结果</h2>
+            <div class="result-image-container">
+                <img id="resultImage" class="result-image" alt="生成结果">
+            </div>
+            <div style="text-align: center;">
+                <button class="download-btn" id="downloadBtn">下载图片</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API 配置（硬编码）
+        const GORK_API_URL = 'https://baicai.chat/v1/chat/completions';
+        const GORK_API_KEY = 'sk-qLz3jRrniuH6Pheam5dRE1g8hOfskv5V89aUF8xl2SUvjkW5';
+        const GORK_MODEL = 'gemini-3-pro-image';
+
+        // 全局变量
+        let selectedFile = null;
+        let selectedType = 'thin';
+        let selectedPosition = 'leg';
+        let resultImageBlob = null;
+
+        // DOM 元素
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const generateBtn = document.getElementById('generateBtn');
+        const loading = document.getElementById('loading');
+        const resultSection = document.getElementById('resultSection');
+        const resultImage = document.getElementById('resultImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const errorDiv = document.getElementById('error');
+
+        // 上传区域点击事件
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // 文件选择事件
+        fileInput.addEventListener('change', (e) => {
+            handleFile(e.target.files[0]);
+        });
+
+        // 拖拽事件
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+
+        // 处理文件
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showError('请上传图片文件');
+                return;
+            }
+
+            selectedFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                previewImage.src = e.target.result;
+                previewContainer.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 丝袜类型选择
+        document.querySelectorAll('[data-type]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-type]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedType = btn.dataset.type;
+            });
+        });
+
+        // 穿戴位置选择
+        document.querySelectorAll('[data-position]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('[data-position]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedPosition = btn.dataset.position;
+            });
+        });
+
+        // 默认选中
+        document.querySelector('[data-type="thin"]').classList.add('active');
+        document.querySelector('[data-position="leg"]').classList.add('active');
+
+        // 生成按钮点击事件
+        generateBtn.addEventListener('click', async () => {
+            if (!selectedFile) {
+                showError('请先上传图片');
+                return;
+            }
+
+            // 显示加载状态
+            generateBtn.disabled = true;
+            loading.classList.add('active');
+            resultSection.classList.remove('active');
+            errorDiv.classList.remove('active');
+
+            try {
+                const result = await generateImage(selectedFile, selectedType, selectedPosition);
+                displayResult(result);
+            } catch (error) {
+                showError('生成失败: ' + error.message);
+            } finally {
+                generateBtn.disabled = false;
+                loading.classList.remove('active');
+            }
+        });
+
+        // 压缩图片以符合 API 限制（4MB）
+        async function compressImage(file, maxSizeMB = 3) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    // 如果图片太大，缩小到最大 3072x3072（Gemini API 限制）
+                    const maxDimension = 3072;
+                    if (width > maxDimension || height > maxDimension) {
+                        const ratio = Math.min(maxDimension / width, maxDimension / height);
+                        width = Math.floor(width * ratio);
+                        height = Math.floor(height * ratio);
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    // 转换为 blob，质量 0.9
+                    canvas.toBlob((blob) => {
+                        if (blob && blob.size <= maxSizeMB * 1024 * 1024) {
+                            resolve(blob);
+                        } else {
+                            // 如果还是太大，降低质量
+                            canvas.toBlob((smallerBlob) => {
+                                resolve(smallerBlob || file);
+                            }, 'image/jpeg', 0.8);
+                        }
+                    }, 'image/jpeg', 0.9);
+                };
+                img.onerror = () => resolve(file);
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        // 调用 API 通过提示词生成图片
+        async function generateImage(file, type, position) {
+            // 检查并压缩图片
+            console.log('=== 图片处理 ===');
+            console.log('原始文件大小:', file.size, 'bytes (', (file.size / 1024 / 1024).toFixed(2), 'MB)');
+            
+            // 如果文件超过 3MB，进行压缩
+            let processedFile = file;
+            if (file.size > 3 * 1024 * 1024) {
+                console.log('文件较大，进行压缩...');
+                processedFile = await compressImage(file, 3);
+                console.log('压缩后大小:', processedFile.size, 'bytes (', (processedFile.size / 1024 / 1024).toFixed(2), 'MB)');
+            }
+            
+            // 将文件转换为 base64
+            const base64Image = await fileToBase64(processedFile);
+            const mimeType = processedFile.type || 'image/jpeg';
+            
+            // 检查总大小（base64 比原文件大约大 33%）
+            const estimatedSize = base64Image.length * 0.75; // base64 编码后大约增加 33%
+            console.log('Base64 估计大小:', estimatedSize, 'bytes (', (estimatedSize / 1024 / 1024).toFixed(2), 'MB)');
+            
+            if (estimatedSize > 4 * 1024 * 1024) {
+                console.warn('警告：请求可能超过 4MB 限制');
+            }
+            
+            // 记录输入信息
+            console.log('=== 请求输入信息 ===');
+            console.log('文件类型:', mimeType);
+            console.log('文件大小:', processedFile.size, 'bytes');
+            console.log('Base64 长度:', base64Image.length);
+            console.log('Base64 前100字符:', base64Image.substring(0, 100));
+            console.log('丝袜类型:', type);
+            console.log('穿戴位置:', position);
+
+            // 构建提示词
+            const typeMap = {
+                'thin': '薄款透明黑丝，半透明效果，能看到皮肤纹理',
+                'thick': '厚款不透明黑丝，完全不透明，深黑色',
+                'fishnet': '渔网黑丝，网格纹理，网眼清晰可见',
+                'pattern': '带花纹的黑丝，有精美的图案纹理',
+                'gradient': '渐变色黑丝，从深到浅的渐变效果'
+            };
+
+            const positionMap = {
+                'head': '头上',
+                'hand': '手上',
+                'body': '身上',
+                'leg': '腿上'
+            };
+
+            // 构建详细的提示词，让 AI 生成图像
+            const prompt = `你是一个专业的AI图像编辑工具。请基于提供的参考图片，生成一张编辑后的新图片。
+
+【编辑任务】
+在图片中人物的${positionMap[position]}位置，添加${typeMap[type]}丝袜效果。
+
+【技术要求】
+1. 保持原图的所有细节：人物特征、面部表情、身体姿势、服装、背景环境、光线效果、整体风格必须完全一致
+2. 丝袜效果要求：
+   - 自然逼真，与皮肤完美贴合
+   - 符合人体解剖结构，有正确的光影效果
+   - 与周围环境的光线方向一致
+   - 边缘过渡自然，无明显的拼接痕迹
+   - 保持原图的质感和细节
+3. 图片质量：
+   - 保持原始分辨率和清晰度
+   - 保持原始色彩风格和色调
+   - 保持原始文件格式和质量
+4. 其他区域：
+   - 除了指定位置外，图片的其他所有部分必须完全保持不变
+   - 不能有任何其他修改或变化
+
+【输出要求】
+请直接生成并返回编辑后的完整图片。可以以任何格式返回图片数据（base64编码、直接二进制数据等）。`;
+
+            try {
+                // 根据 Gemini API 官方文档构建请求体
+                // 注意：baicai.chat 使用的是 OpenAI 兼容格式
+                // 简化请求体，避免可能导致 500 错误的参数
+                const requestBody = {
+                    model: GORK_MODEL,
+                    messages: [
+                        {
+                            role: 'user',
+                            content: [
+                                {
+                                    type: 'text',
+                                    text: prompt
+                                },
+                                {
+                                    type: 'image_url',
+                                    image_url: {
+                                        url: base64Image
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                };
+                
+                // 可选参数：如果 API 支持，可以添加这些参数
+                // 但如果导致 500 错误，应该移除
+                // requestBody.temperature = 0.7;
+                // requestBody.max_tokens = 4096;
+                
+                // 记录请求信息
+                console.log('=== 请求信息 ===');
+                console.log('API URL:', GORK_API_URL);
+                console.log('模型:', GORK_MODEL);
+                const requestBodyString = JSON.stringify(requestBody);
+                console.log('请求体大小:', requestBodyString.length, '字符 (', (requestBodyString.length / 1024 / 1024).toFixed(2), 'MB)');
+                console.log('提示词长度:', prompt.length, '字符');
+                console.log('图片 Base64 长度:', base64Image.length, '字符');
+                console.log('完整请求体（前500字符）:', requestBodyString.substring(0, 500));
+                
+                // 检查请求体是否过大（Gemini API 限制整个请求不超过 4MB）
+                if (requestBodyString.length > 3.5 * 1024 * 1024) {
+                    throw new Error('请求体过大，超过 API 限制（4MB）。请使用更小的图片。');
+                }
+                
+                // 使用 OpenAI 兼容格式调用 API（baicai.chat 使用此格式）
+                const response = await fetch(GORK_API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${GORK_API_KEY}`
+                    },
+                    body: requestBodyString
+                });
+
+                // 记录响应基本信息
+                console.log('=== API 响应信息 ===');
+                console.log('状态码:', response.status);
+                console.log('状态文本:', response.statusText);
+                console.log('响应头:', Object.fromEntries(response.headers.entries()));
+                
+                if (!response.ok) {
+                    // 尝试解析错误响应
+                    let errorMessage = `API 调用失败: ${response.status} ${response.statusText}`;
+                    let errorDetails = null;
+                    
+                    try {
+                        // 先尝试读取响应文本
+                        const errorText = await response.text();
+                        console.error('=== API 错误响应 ===');
+                        console.error('状态码:', response.status);
+                        console.error('状态文本:', response.statusText);
+                        console.error('响应头:', Object.fromEntries(response.headers.entries()));
+                        console.error('错误响应内容:', errorText);
+                        
+                        // 尝试解析为 JSON
+                        try {
+                            errorDetails = JSON.parse(errorText);
+                            console.error('错误详情 (JSON):', errorDetails);
+                            errorMessage = errorDetails.error?.message || 
+                                         errorDetails.message || 
+                                         errorDetails.error || 
+                                         errorMessage;
+                        } catch (jsonError) {
+                            // 不是 JSON，使用原始文本
+                            errorDetails = errorText;
+                            if (errorText && errorText.length > 0) {
+                                errorMessage = errorText.substring(0, 500);
+                            }
+                        }
+                    } catch (e) {
+                        console.error('读取错误响应失败:', e);
+                    }
+                    
+                    // 根据状态码提供更具体的错误信息
+                    if (response.status === 500) {
+                        errorMessage = `服务器内部错误 (500)。这可能是由于：
+1. 请求格式不正确
+2. 请求体过大
+3. API 参数错误
+4. 服务器临时问题
+
+${errorMessage}`;
+                    } else if (response.status === 400) {
+                        errorMessage = `请求错误 (400)：${errorMessage}`;
+                    } else if (response.status === 401) {
+                        errorMessage = `认证失败 (401)：请检查 API Key`;
+                    } else if (response.status === 413) {
+                        errorMessage = `请求体过大 (413)：请使用更小的图片`;
+                    } else if (response.status === 429) {
+                        errorMessage = `请求过多 (429)：请稍后再试`;
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+
+                // 检查响应类型
+                const contentType = response.headers.get('content-type') || '';
+                console.log('Content-Type:', contentType);
+                
+                // 如果响应是图像，直接返回
+                if (contentType.startsWith('image/')) {
+                    console.log('检测到图像响应，直接返回 Blob');
+                    const blob = await response.blob();
+                    console.log('图像 Blob 大小:', blob.size, 'bytes');
+                    return blob;
+                }
+                
+                // 先尝试读取为 Blob，检查是否是图像
+                const responseClone = response.clone();
+                let blob;
+                try {
+                    blob = await responseClone.blob();
+                    console.log('响应 Blob 类型:', blob.type);
+                    console.log('响应 Blob 大小:', blob.size, 'bytes');
+                    
+                    // 如果 Content-Type 是图像类型，直接返回
+                    if (blob.type && blob.type.startsWith('image/')) {
+                        console.log('检测到图像 Blob，直接返回');
+                        return blob;
+                    }
+                } catch (blobError) {
+                    console.warn('读取 Blob 失败，尝试读取文本:', blobError);
+                }
+                
+                // 读取响应文本
+                let responseText;
+                try {
+                    responseText = await response.text();
+                    console.log('响应文本长度:', responseText.length);
+                    console.log('响应文本前1000字符:', responseText.substring(0, 1000));
+                    if (responseText.length > 1000) {
+                        console.log('响应文本后500字符:', responseText.substring(Math.max(0, responseText.length - 500)));
+                    }
+                } catch (textError) {
+                    console.error('读取响应文本失败:', textError);
+                    throw new Error('无法读取 API 响应: ' + textError.message);
+                }
+                
+                // 如果响应为空，抛出错误
+                if (!responseText || responseText.trim().length === 0) {
+                    console.error('API 返回了空响应');
+                    throw new Error('API 返回了空响应');
+                }
+                
+                // 检查响应是否被截断（不完整的 JSON）
+                const trimmedText = responseText.trim();
+                if (trimmedText.startsWith('{') && !trimmedText.endsWith('}')) {
+                    console.warn('警告：响应可能是被截断的 JSON（以 { 开头但不以 } 结尾）');
+                    console.log('响应结尾:', trimmedText.substring(Math.max(0, trimmedText.length - 100)));
+                }
+                if (trimmedText.startsWith('[') && !trimmedText.endsWith(']')) {
+                    console.warn('警告：响应可能是被截断的 JSON（以 [ 开头但不以 ] 结尾）');
+                }
+                
+                // 检查是否是 base64 编码的图像数据（没有 JSON 包装）
+                const base64ImageMatch = responseText.match(/^data:image\/[^;]+;base64,([A-Za-z0-9+/=]+)$/);
+                if (base64ImageMatch) {
+                    console.log('检测到纯 base64 图像数据');
+                    try {
+                        const imageData = base64ImageMatch[1];
+                        const binaryString = atob(imageData);
+                        const bytes = new Uint8Array(binaryString.length);
+                        for (let i = 0; i < binaryString.length; i++) {
+                            bytes[i] = binaryString.charCodeAt(i);
+                        }
+                        console.log('成功从 base64 创建图像 Blob，大小:', bytes.length, 'bytes');
+                        return new Blob([bytes], { type: 'image/png' });
+                    } catch (e) {
+                        console.warn('Base64 解码失败:', e);
+                    }
+                }
+                
+                // 尝试解析 JSON 响应
+                let data;
+                try {
+                    // 检查是否是有效的 JSON（以 { 或 [ 开头）
+                    const trimmedText = responseText.trim();
+                    if (trimmedText.startsWith('{') || trimmedText.startsWith('[')) {
+                        data = JSON.parse(trimmedText);
+                        console.log('成功解析为 JSON');
+                        console.log('JSON 数据结构:', JSON.stringify(data, null, 2).substring(0, 2000));
+                    } else {
+                        throw new Error('响应不是有效的 JSON 格式（不以 { 或 [ 开头）');
+                    }
+                } catch (jsonError) {
+                    console.log('JSON 解析失败');
+                    console.log('JSON 解析错误:', jsonError.message);
+                    console.log('响应开头字符:', responseText.substring(0, 100));
+                    
+                    // 尝试从文本中提取 base64 图像
+                    const embeddedBase64Match = responseText.match(/data:image\/[^;]+;base64,([A-Za-z0-9+/=]+)/);
+                    if (embeddedBase64Match) {
+                        console.log('在文本中找到嵌入的 base64 图像');
+                        try {
+                            const imageData = embeddedBase64Match[1];
+                            const binaryString = atob(imageData);
+                            const bytes = new Uint8Array(binaryString.length);
+                            for (let i = 0; i < binaryString.length; i++) {
+                                bytes[i] = binaryString.charCodeAt(i);
+                            }
+                            console.log('成功从嵌入的 base64 创建图像 Blob');
+                            return new Blob([bytes], { type: 'image/png' });
+                        } catch (e) {
+                            console.warn('嵌入的 base64 解码失败:', e);
+                        }
+                    }
+                    
+                    // 如果都不是，抛出详细错误
+                    throw new Error(`无法解析响应：${jsonError.message}。响应类型: ${contentType}，响应内容（前500字符）: ${responseText.substring(0, 500)}`);
+                }
+                
+                // 检查 OpenAI 格式的响应
+                if (data.choices && data.choices[0] && data.choices[0].message) {
+                    console.log('检测到 OpenAI 格式响应');
+                    const message = data.choices[0].message;
+                    console.log('Message 对象:', JSON.stringify(message, null, 2).substring(0, 1000));
+                    
+                    // 检查是否有图像内容
+                    if (message.content) {
+                        console.log('Content 类型:', typeof message.content);
+                        console.log('Content 内容:', typeof message.content === 'string' 
+                            ? message.content.substring(0, 500) 
+                            : JSON.stringify(message.content, null, 2).substring(0, 1000));
+                        // 如果 content 是字符串，尝试提取 base64 图像
+                        if (typeof message.content === 'string') {
+                            // 尝试多种 base64 格式匹配
+                            let base64Match = message.content.match(/data:image\/[^;]+;base64,([A-Za-z0-9+/=]+)/);
+                            if (!base64Match) {
+                                // 尝试没有 data:image 前缀的纯 base64
+                                base64Match = message.content.match(/([A-Za-z0-9+/]{100,}={0,2})/);
+                            }
+                            
+                            if (base64Match) {
+                                try {
+                                    const imageData = base64Match[1];
+                                    const binaryString = atob(imageData);
+                                    const bytes = new Uint8Array(binaryString.length);
+                                    for (let i = 0; i < binaryString.length; i++) {
+                                        bytes[i] = binaryString.charCodeAt(i);
+                                    }
+                                    return new Blob([bytes], { type: 'image/png' });
+                                } catch (e) {
+                                    console.warn('Base64 解码失败:', e);
+                                }
+                            }
+                            
+                            // 如果没找到 base64，检查是否有图片 URL
+                            const urlMatch = message.content.match(/https?:\/\/[^\s]+\.(png|jpg|jpeg|gif|webp)/i);
+                            if (urlMatch) {
+                                try {
+                                    const imageResponse = await fetch(urlMatch[0]);
+                                    if (imageResponse.ok) {
+                                        return await imageResponse.blob();
+                                    }
+                                } catch (e) {
+                                    console.warn('图片 URL 获取失败:', e);
+                                }
+                            }
+                        }
+                        
+                        // 如果 content 是数组，查找图像
+                        // 根据官方文档，Gemini 图像生成模型总是返回文本+图像组合
+                        if (Array.isArray(message.content)) {
+                            console.log('Content 是数组，查找图像项');
+                            for (let i = 0; i < message.content.length; i++) {
+                                const item = message.content[i];
+                                console.log(`Content[${i}]:`, JSON.stringify(item, null, 2).substring(0, 500));
+                                
+                                // 检查图像项
+                                if (item.type === 'image_url' && item.image_url) {
+                                    console.log('找到 image_url 类型项');
+                                    const imageUrl = item.image_url.url || item.image_url;
+                                    if (imageUrl.startsWith('data:')) {
+                                        const base64Match = imageUrl.match(/data:image\/[^;]+;base64,([A-Za-z0-9+/=]+)/);
+                                        if (base64Match) {
+                                            try {
+                                                console.log('从 data URL 提取图像');
+                                                const imageData = base64Match[1];
+                                                const binaryString = atob(imageData);
+                                                const bytes = new Uint8Array(binaryString.length);
+                                                for (let j = 0; j < binaryString.length; j++) {
+                                                    bytes[j] = binaryString.charCodeAt(j);
+                                                }
+                                                console.log('成功创建图像 Blob，大小:', bytes.length, 'bytes');
+                                                return new Blob([bytes], { type: 'image/png' });
+                                            } catch (e) {
+                                                console.warn('Base64 解码失败:', e);
+                                            }
+                                        }
+                                    } else if (imageUrl.startsWith('http')) {
+                                        try {
+                                            console.log('从 URL 获取图像:', imageUrl);
+                                            const imageResponse = await fetch(imageUrl);
+                                            if (imageResponse.ok) {
+                                                const blob = await imageResponse.blob();
+                                                console.log('成功从 URL 获取图像，大小:', blob.size, 'bytes');
+                                                return blob;
+                                            }
+                                        } catch (e) {
+                                            console.warn('图片 URL 获取失败:', e);
+                                        }
+                                    }
+                                }
+                                
+                                // 检查是否有 base64 字段（某些 API 可能直接返回 base64）
+                                if (item.type === 'image' && item.image) {
+                                    console.log('找到 image 类型项');
+                                    const imageData = item.image;
+                                    if (typeof imageData === 'string') {
+                                        // 可能是 base64 字符串
+                                        try {
+                                            const base64Data = imageData.replace(/^data:image\/[^;]+;base64,/, '');
+                                            const binaryString = atob(base64Data);
+                                            const bytes = new Uint8Array(binaryString.length);
+                                            for (let j = 0; j < binaryString.length; j++) {
+                                                bytes[j] = binaryString.charCodeAt(j);
+                                            }
+                                            console.log('从 image 字段提取图像，大小:', bytes.length, 'bytes');
+                                            return new Blob([bytes], { type: 'image/png' });
+                                        } catch (e) {
+                                            console.warn('从 image 字段提取失败:', e);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                // 检查 Gemini 格式的响应（备用）
+                if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+                    console.log('检测到 Gemini 格式响应');
+                    const parts = data.candidates[0].content.parts;
+                    console.log('Parts 数量:', parts.length);
+                    
+                    // 查找图像数据
+                    for (let i = 0; i < parts.length; i++) {
+                        const part = parts[i];
+                        console.log(`Part ${i}:`, JSON.stringify(part, null, 2).substring(0, 500));
+                        if (part.inline_data && part.inline_data.data) {
+                            console.log('找到 inline_data 图像数据');
+                            const imageData = part.inline_data.data;
+                            const imageMimeType = part.inline_data.mime_type || 'image/png';
+                            const binaryString = atob(imageData);
+                            const bytes = new Uint8Array(binaryString.length);
+                            for (let j = 0; j < binaryString.length; j++) {
+                                bytes[j] = binaryString.charCodeAt(j);
+                            }
+                            console.log('成功创建图像 Blob，大小:', bytes.length, 'bytes');
+                            return new Blob([bytes], { type: imageMimeType });
+                        }
+                    }
+                }
+                
+                // 记录完整的响应数据用于调试
+                console.log('=== 完整响应数据 ===');
+                console.log(JSON.stringify(data, null, 2));
+                
+                // 如果所有方法都失败，返回详细的错误信息
+                let errorMsg = '未获取到有效的图像数据。';
+                if (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) {
+                    const content = data.choices[0].message.content;
+                    if (typeof content === 'string') {
+                        console.log('Content 是字符串，长度:', content.length);
+                        console.log('Content 完整内容:', content);
+                        errorMsg += `API 返回了文本内容（前200字符）: ${content.substring(0, 200)}`;
+                        // 尝试提示用户可能需要使用支持图像生成的模型
+                        if (content.length > 0) {
+                            errorMsg += '\n提示：API 返回了文本描述而非图像。请确保使用的模型支持图像生成功能。';
+                        }
+                    } else {
+                        console.log('Content 不是字符串:', typeof content, content);
+                    }
+                } else {
+                    console.log('未找到 choices[0].message.content');
+                    errorMsg += `响应格式: ${JSON.stringify(data).substring(0, 500)}`;
+                }
+                console.error('=== 错误信息 ===', errorMsg);
+                throw new Error(errorMsg);
+            } catch (error) {
+                throw new Error('图像生成失败: ' + error.message);
+            }
+        }
+
+        // 文件转 base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 显示结果
+        function displayResult(blob) {
+            if (!blob) {
+                showError('未获取到生成结果');
+                return;
+            }
+            
+            resultImageBlob = blob;
+            const url = URL.createObjectURL(blob);
+            resultImage.src = url;
+            resultSection.classList.add('active');
+            
+            // 清理之前的 URL
+            resultImage.onload = () => {
+                // URL 会在下载时清理
+            };
+        }
+
+        // 下载图片
+        downloadBtn.addEventListener('click', () => {
+            if (!resultImageBlob) {
+                showError('没有可下载的图片');
+                return;
+            }
+
+            const url = URL.createObjectURL(resultImageBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `black-silk-${Date.now()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        });
+
+        // 显示错误
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+        }
+
+    </script>
+</body>
+</html>
